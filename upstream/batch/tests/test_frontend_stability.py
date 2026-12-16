@@ -140,6 +140,16 @@ class FrontendStabilityTests(unittest.TestCase):
         self.assertEqual(first.get_by_role("button", name="浏览器", exact=True).count(), 1)
         self.assertEqual(first.locator("select").input_value(), "5")
 
+    def test_log_append_preserves_prefix_and_rollover_replaces_stale_lines(self):
+        self.page.evaluate("window.firstLog = document.querySelector('.log-line')")
+        self.state["logs"].append("新增 <b>文本</b>")
+        self.refresh()
+        self.assertTrue(self.page.evaluate("window.firstLog === document.querySelector('.log-line')"))
+        self.assertEqual(self.page.locator(".log-line").all_text_contents(), self.state["logs"])
+        self.state["logs"] = ["新增 <b>文本</b>", "第三行"]
+        self.refresh()
+        self.assertEqual(self.page.locator(".log-line").all_text_contents(), self.state["logs"])
+
     def test_log_styles_escaping_and_scroll_behavior_unchanged(self):
         self.state["logs"] = [f"日志行 {index}" for index in range(100)]
         self.refresh()
